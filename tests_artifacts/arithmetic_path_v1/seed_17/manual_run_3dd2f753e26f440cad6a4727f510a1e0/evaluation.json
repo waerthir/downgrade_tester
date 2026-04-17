@@ -1,0 +1,171 @@
+{
+  "truth_result": {
+    "prepared_case": {
+      "case_id": "arithmetic_path_v1",
+      "description": "Simple integer inputs with branching arithmetic and a dynamic execution trace whose loop length depends on the concrete inputs.",
+      "seed": 17,
+      "inputs": {
+        "a": 8,
+        "b": 6,
+        "c": 7
+      },
+      "source_code": "def _solve(a: int, b: int, c: int, checkpoint) -> None:\n    \"\"\"执行一个带分支和可变长度循环的轨迹。\n\n    Args:\n        a: 第一个整数输入。\n        b: 第二个整数输入。\n        c: 第三个整数输入。\n        checkpoint: 用于记录 checkpoint 状态的回调。\n    \"\"\"\n\n    mix = ((a * 3) ^ (b + 5)) - c\n    checkpoint(\"mix_ready\", {\"mix\": mix})\n\n    window = (mix % 7) + (a - b)\n    checkpoint(\"window_ready\", {\"window\": window})\n\n    if window % 2 == 0:\n        checkpoint(\"branch_taken\", {\"branch\": \"even\"})\n        steps = (c % 3) + 1\n        value = window + c\n        for index in range(steps):\n            value = (value * 2) - a + index\n            checkpoint(\"loop_iter_end\", {\"i\": index, \"value\": value})\n    else:\n        checkpoint(\"branch_taken\", {\"branch\": \"odd\"})\n        steps = (abs(window) % 4) + 1\n        value = window - c\n        for index in range(steps):\n            value = (value * 3) + b - index\n            checkpoint(\"loop_iter_end\", {\"i\": index, \"value\": value})\n\n    tail = (value % 11) + steps + (a % 2)\n    checkpoint(\"tail_ready\", {\"tail\": tail, \"steps\": steps})\n\n    summary = {\"parity\": \"even\" if tail % 2 == 0 else \"odd\", \"final\": value}\n    checkpoint(\"summary_ready\", summary)\n"
+    },
+    "checkpoints": [
+      {
+        "checkpoint_id": "mix_ready",
+        "value": {
+          "mix": 12
+        }
+      },
+      {
+        "checkpoint_id": "window_ready",
+        "value": {
+          "window": 7
+        }
+      },
+      {
+        "checkpoint_id": "branch_taken",
+        "value": {
+          "branch": "odd"
+        }
+      },
+      {
+        "checkpoint_id": "loop_iter_end",
+        "value": {
+          "i": 0,
+          "value": 6
+        }
+      },
+      {
+        "checkpoint_id": "loop_iter_end",
+        "value": {
+          "i": 1,
+          "value": 23
+        }
+      },
+      {
+        "checkpoint_id": "loop_iter_end",
+        "value": {
+          "i": 2,
+          "value": 73
+        }
+      },
+      {
+        "checkpoint_id": "loop_iter_end",
+        "value": {
+          "i": 3,
+          "value": 222
+        }
+      },
+      {
+        "checkpoint_id": "tail_ready",
+        "value": {
+          "steps": 4,
+          "tail": 6
+        }
+      },
+      {
+        "checkpoint_id": "summary_ready",
+        "value": {
+          "final": 222,
+          "parity": "even"
+        }
+      }
+    ],
+    "return_value": null
+  },
+  "model_result": {
+    "raw_response": "{\"checkpoints\": [{\"id\": \"mix_ready\", \"value\": {\"mix\": 12}}, {\"id\": \"window_ready\", \"value\": {\"window\": 7}}, {\"id\": \"branch_taken\", \"value\": {\"branch\": -1}}, {\"id\": \"loop_iter_end\", \"value\": {\"i\": 0, \"value\": 6}}, {\"id\": \"loop_iter_end\", \"value\": {\"i\": 1, \"value\": 23}}, {\"id\": \"loop_iter_end\", \"value\": {\"i\": 2, \"value\": 73}}, {\"id\": \"loop_iter_end\", \"value\": {\"i\": 3, \"value\": 222}}, {\"id\": \"tail_ready\", \"value\": {\"steps\": 4, \"tail\": 6}}, {\"id\": \"summary_ready\", \"value\": {\"final\": 222, \"parity\": \"even\"}}]}",
+    "checkpoints": [
+      {
+        "checkpoint_id": "mix_ready",
+        "value": {
+          "mix": 12
+        }
+      },
+      {
+        "checkpoint_id": "window_ready",
+        "value": {
+          "window": 7
+        }
+      },
+      {
+        "checkpoint_id": "branch_taken",
+        "value": {
+          "branch": -1
+        }
+      },
+      {
+        "checkpoint_id": "loop_iter_end",
+        "value": {
+          "i": 0,
+          "value": 6
+        }
+      },
+      {
+        "checkpoint_id": "loop_iter_end",
+        "value": {
+          "i": 1,
+          "value": 23
+        }
+      },
+      {
+        "checkpoint_id": "loop_iter_end",
+        "value": {
+          "i": 2,
+          "value": 73
+        }
+      },
+      {
+        "checkpoint_id": "loop_iter_end",
+        "value": {
+          "i": 3,
+          "value": 222
+        }
+      },
+      {
+        "checkpoint_id": "tail_ready",
+        "value": {
+          "steps": 4,
+          "tail": 6
+        }
+      },
+      {
+        "checkpoint_id": "summary_ready",
+        "value": {
+          "final": 222,
+          "parity": "even"
+        }
+      }
+    ],
+    "error": null
+  },
+  "scores": [
+    {
+      "scorer_id": "prefix_overall_v1",
+      "metrics": {
+        "overall_ratio": 0.8888888888888888,
+        "prefix_ratio": 0.2222222222222222
+      },
+      "details": {
+        "step_matches": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "matched_count": 8,
+        "prefix_count": 2,
+        "truth_checkpoint_count": 9,
+        "model_checkpoint_count": 9,
+        "comparison_length": 9
+      }
+    }
+  ]
+}

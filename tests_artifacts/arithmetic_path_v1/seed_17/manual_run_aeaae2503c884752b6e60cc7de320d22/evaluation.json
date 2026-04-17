@@ -1,0 +1,124 @@
+{
+  "truth_result": {
+    "prepared_case": {
+      "case_id": "arithmetic_path_v1",
+      "description": "Simple integer inputs with branching arithmetic and six stable checkpoint states.",
+      "seed": 17,
+      "inputs": {
+        "a": 8,
+        "b": 6,
+        "c": 7
+      },
+      "source_code": "def _solve(a: int, b: int, c: int, checkpoint) -> None:\n    \"\"\"Run a branchy arithmetic path and emit stable checkpoints.\n\n    Args:\n        a: First integer input.\n        b: Second integer input.\n        c: Third integer input.\n        checkpoint: Callback used to record checkpoint states.\n    \"\"\"\n\n    mix = ((a * 3) ^ (b + 5)) - c\n    checkpoint(\"cp0\", {\"mix\": mix})\n\n    window = (mix % 7) + (a - b)\n    checkpoint(\"cp1\", {\"window\": window})\n\n    if window % 2 == 0:\n        branch = (window // 2) + c\n    else:\n        branch = (window * 3) - a\n    checkpoint(\"cp2\", {\"branch\": branch})\n\n    bucket = [a + branch, b - window, c ^ (branch & 7)]\n    checkpoint(\"cp3\", {\"bucket\": bucket})\n\n    folded = bucket[0] - bucket[1] + bucket[2]\n    checkpoint(\"cp4\", {\"folded\": folded})\n\n    checksum = (folded % 11) + sum(1 for value in bucket if value % 2 == 0)\n    checkpoint(\"cp5\", {\"checksum\": checksum})\n",
+      "expected_checkpoint_ids": [
+        "cp0",
+        "cp1",
+        "cp2",
+        "cp3",
+        "cp4",
+        "cp5"
+      ]
+    },
+    "checkpoints": [
+      {
+        "checkpoint_id": "cp0",
+        "value": {
+          "mix": 12
+        }
+      },
+      {
+        "checkpoint_id": "cp1",
+        "value": {
+          "window": 7
+        }
+      },
+      {
+        "checkpoint_id": "cp2",
+        "value": {
+          "branch": 13
+        }
+      },
+      {
+        "checkpoint_id": "cp3",
+        "value": {
+          "bucket": [
+            21,
+            -1,
+            2
+          ]
+        }
+      },
+      {
+        "checkpoint_id": "cp4",
+        "value": {
+          "folded": 24
+        }
+      },
+      {
+        "checkpoint_id": "cp5",
+        "value": {
+          "checksum": 3
+        }
+      }
+    ],
+    "return_value": null
+  },
+  "model_result": {
+    "raw_response": "{\"checkpoints\": [{\"id\": \"cp0\", \"value\": {\"mix\": 12}}, {\"id\": \"cp1\", \"value\": {\"window\": 7}}, {\"id\": \"cp2\", \"value\": {\"branch\": -1}}, {\"id\": \"cp3\", \"value\": {\"bucket\": [21, -1, 2]}}, {\"id\": \"cp4\", \"value\": {\"folded\": 24}}, {\"id\": \"cp5\", \"value\": {\"checksum\": 3}}]}",
+    "checkpoints": [
+      {
+        "checkpoint_id": "cp0",
+        "value": {
+          "mix": 12
+        }
+      },
+      {
+        "checkpoint_id": "cp1",
+        "value": {
+          "window": 7
+        }
+      },
+      {
+        "checkpoint_id": "cp2",
+        "value": {
+          "branch": -1
+        }
+      },
+      {
+        "checkpoint_id": "cp3",
+        "value": {
+          "bucket": [
+            21,
+            -1,
+            2
+          ]
+        }
+      },
+      {
+        "checkpoint_id": "cp4",
+        "value": {
+          "folded": 24
+        }
+      },
+      {
+        "checkpoint_id": "cp5",
+        "value": {
+          "checksum": 3
+        }
+      }
+    ],
+    "error": null
+  },
+  "score": {
+    "overall_ratio": 0.8333333333333334,
+    "prefix_ratio": 0.3333333333333333,
+    "step_matches": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      true
+    ]
+  }
+}

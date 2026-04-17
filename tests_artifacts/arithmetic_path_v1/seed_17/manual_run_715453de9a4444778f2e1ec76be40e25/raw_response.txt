@@ -1,0 +1,1 @@
+{"checkpoints": [{"id": "cp0", "value": {"mix": 12}}, {"id": "cp1", "value": {"window": 7}}, {"id": "cp2", "value": {"branch": -1}}, {"id": "cp3", "value": {"bucket": [21, -1, 2]}}, {"id": "cp4", "value": {"folded": 24}}, {"id": "cp5", "value": {"checksum": 3}}]}
